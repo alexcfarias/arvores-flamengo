@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1e5631">
+  <title>Árvores do Flamengo</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Árvores do Flamengo</h1>
+  <div id="gps" class="gps">GPS: aguardando…</div>
+</header>
+
+<main>
+  <!-- Coletar -->
+  <section id="v-coletar" class="vista ativa">
+    <div id="sem-arvore">
+      <button id="btn-nova" class="btn grande primario">＋ Nova árvore aqui</button>
+      <h2>Árvores já registradas por perto</h2>
+      <div id="perto" class="lista"></div>
+    </div>
+
+    <div id="com-arvore" hidden>
+      <div class="cartao">
+        <div class="linha">
+          <div>
+            <div id="arv-nome" class="titulo"></div>
+            <div id="arv-sub" class="sub"></div>
+          </div>
+          <button id="btn-fechar" class="btn pequeno">Concluir</button>
+        </div>
+      </div>
+
+      <h2>Fotografar</h2>
+      <div id="partes" class="chips"></div>
+      <label class="btn grande primario" for="camera">📷 Fotografar</label>
+      <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+      <label class="btn pequeno" for="galeria">Escolher da galeria</label>
+      <input id="galeria" type="file" accept="image/*" multiple hidden>
+      <div id="fotos" class="grade"></div>
+
+      <h2>Identificar</h2>
+      <button id="btn-identificar" class="btn grande">🌿 Identificar com Pl@ntNet</button>
+      <div id="resultado"></div>
+      <label class="campo">Ou escolha a espécie
+        <select id="sel-especie"></select>
+      </label>
+      <label class="campo">Observações
+        <textarea id="obs" rows="2" placeholder="Altura, estado, ninho, plaqueta…"></textarea>
+      </label>
+      <label class="campo">Etiquetas
+        <input id="etiquetas" placeholder="florida, doente, panorâmica">
+      </label>
+      <button id="btn-excluir" class="btn pequeno perigo">Excluir esta árvore do celular</button>
+    </div>
+  </section>
+
+  <!-- Árvores -->
+  <section id="v-arvores" class="vista">
+    <h2>Árvores neste celular</h2>
+    <div id="lista-arvores" class="lista"></div>
+  </section>
+
+  <!-- Enviar -->
+  <section id="v-enviar" class="vista">
+    <h2>Enviar para o computador</h2>
+    <p id="pendentes" class="sub"></p>
+    <button id="btn-compartilhar" class="btn grande primario">Compartilhar (Google Drive)</button>
+    <p class="sub">No menu de compartilhar, escolha <b>Drive</b> e a pasta das árvores. No computador, use
+      <i>Importar da pasta</i>.</p>
+    <button id="btn-zip" class="btn grande">Baixar .zip</button>
+    <div id="confirmar-envio" hidden class="cartao">
+      <p>O pacote chegou ao Drive (ou o .zip foi salvo)?</p>
+      <button id="btn-marcar" class="btn primario">Sim, marcar como enviado</button>
+      <button id="btn-nao-marcar" class="btn">Ainda não</button>
+    </div>
+    <h2>Espaço</h2>
+    <p id="espaco" class="sub"></p>
+    <button id="btn-liberar" class="btn">Apagar do celular as fotos já enviadas</button>
+    <p class="sub">As árvores continuam na lista (com miniaturas) para o “mesma árvore?” funcionar.</p>
+  </section>
+
+  <!-- Ajustes -->
+  <section id="v-ajustes" class="vista">
+    <h2>Ajustes</h2>
+    <label class="campo">Chave da API Pl@ntNet
+      <input id="cfg-chave" autocomplete="off" placeholder="cole aqui a chave de my.plantnet.org">
+    </label>
+    <label class="campo">Raio para “mesma árvore?” (metros)
+      <input id="cfg-raio" type="number" min="2" max="50" step="1">
+    </label>
+    <button id="btn-salvar-cfg" class="btn primario">Salvar</button>
+    <p class="sub">A chave fica só neste celular. Na sua conta Pl@ntNet, autorize o domínio
+      <code id="dominio"></code>.</p>
+    <p class="sub" id="versao"></p>
+  </section>
+</main>
+
+<nav class="abas">
+  <button data-vista="v-coletar" class="ativa">Coletar</button>
+  <button data-vista="v-arvores">Árvores</button>
+  <button data-vista="v-enviar">Enviar <span id="badge-pend" class="badge" hidden></span></button>
+  <button data-vista="v-ajustes">Ajustes</button>
+</nav>
+<div id="aviso" class="aviso" hidden></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

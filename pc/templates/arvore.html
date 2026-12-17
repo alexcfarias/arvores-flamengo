@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ esp.nome if esp else 'Árvore a identificar' }} — Árvores do Flamengo{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="{{ url_for('mapa') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="m-0">{{ esp.nome if esp else 'Árvore a identificar' }}
+    {% if esp %}<small class="text-muted fst-italic">{{ esp.cientifico }}</small>{% endif %}</h4>
+  <span class="badge badge-{{ a.status }}">{{ ROTULO_STATUS[a.status] }}</span>
+  {% if esp and esp.ameacada %}<span class="badge bg-danger">{{ esp.situacao }}</span>{% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <h6>Fotos ({{ fotos|length }})</h6>
+    <div class="row g-2 mb-3">
+      {% for f in fotos %}
+      <div class="col-4 col-md-3">
+        <a href="{{ url_for('foto', foto_id=f.id) }}" target="_blank">
+          <img class="foto-mini" src="{{ url_for('miniatura', foto_id=f.id) }}" alt="{{ ROTULO_PARTE.get(f.parte, '') }}"></a>
+        <div class="small text-muted">{{ ROTULO_PARTE.get(f.parte, f.parte or '') }} · {{ f.tirada_em|data }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <h6>Identificação</h6>
+    <form method="post" action="{{ url_for('arvore_identificar', arvore_id=a.id) }}" class="mb-2">
+      <button class="btn btn-sm btn-outline-success" {% if not tem_chave or not fotos %}disabled{% endif %}>
+        <i class="bi bi-flower1"></i> Identificar com Pl@ntNet</button>
+      {% if not tem_chave %}<span class="small text-muted ms-2">Sem chave do Pl@ntNet (ver README).</span>{% endif %}
+    </form>
+    {% for ident in idents[:1] %}
+      <div class="small text-muted mb-1">{{ ident.motor }} · {{ ident.em|data }} · {{ 'celular' if ident.origem == 'celular' else 'computador' }}</div>
+      {% for c in ident.candidatos[:8] %}
+      <div class="card mb-1 nivel-{{ c.nivel }}">
+        <div class="card-body py-2 d-flex align-items-center gap-2">
+          <div class="flex-fill">
+            <span class="fst-italic">{{ c.cientifico }}</span> · {{ (c.score * 100)|round|int }}%
+            {% if c.nivel == 'especie' %}<span class="badge bg-success">no guia: {{ especies[c.especie_id].nome }}</span>
+            {% elif c.nivel == 'genero' %}<span class="badge bg-warning text-dark">gênero no guia</span>
+            {% else %}<span class="badge bg-secondary">fora da lista</span>{% endif %}
+            {% if c.nomes_populares %}<div class="small text-muted">{{ c.nomes_populares[:3]|join(', ') }}</div>{% endif %}
+          </div>
+          {% if c.especie_id %}
+          <form method="post" action="{{ url_for('arvore_confirmar', arvore_id=a.id) }}">
+            <input type="hidden" name="especie_id" value="{{ c.especie_id }}">
+            <button class="btn btn-sm btn-success">Confirmar {{ especies[c.especie_id].nome }}</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="small text-muted">Nenhuma identificação automática ainda.</p>
+    {% endfor %}
+
+    {% if esp %}
+    <h6 class="mt-3">Como reconhecer — {{ esp.nome }}</h6>
+    <ul class="small">{% for s in esp.sinais %}<li>{{ s }}</li>{% endfor %}</ul>
+    <div class="small mb-2">{{ esp.origem }}{% if esp.situacao %} · {{ esp.situacao }}{% endif %} ·
+      <a target="_blank" href="https://www.inaturalist.org/taxa/search?q={{ esp.cientifico|urlencode }}">iNaturalist</a> ·
+      <a target="_blank" href="https://commons.wikimedia.org/w/index.php?search={{ esp.cientifico|urlencode }}">Commons</a></div>
+    {% if refs %}
+    <div class="row g-2">{% for r in refs %}<div class="col-3"><a target="_blank" href="{{ url_for('referencia', nome=r) }}">
+      <img class="foto-mini" src="{{ url_for('referencia', nome=r) }}" alt="Referência"></a></div>{% endfor %}</div>
+    <div class="small text-muted">Fotos de referência do guia.</div>
+    {% endif %}
+    {% endif %}
+  </div>
+
+  <div class="col-lg-5">
+    <div id="mapa-arvore" class="mb-2"></div>
+    <div class="small text-muted mb-3">
+      {% if a.lat is not none %}{{ '%.6f'|format(a.lat) }}, {{ '%.6f'|format(a.lon) }} · precisão ±{{ (a.precisao or 0)|round|int }} m{% else %}Sem coordenada{% endif %}
+      {% if vizinhas %}<br>Perto: {% for v in vizinhas %}<a href="{{ url_for('arvore', arvore_id=v.id) }}">{{ v.nome }}</a> ({{ v.dist|round|int }} m){% if not loop.last %}, {% endif %}{% endfor %}{% endif %}
+    </div>
+
+    <form method="post" action="{{ url_for('arvore_salvar', arvore_id=a.id) }}" class="card card-body">
+      <div class="row g-2">
+        <div class="col-8"><label class="form-label small">Espécie</label>
+          <select class="form-select form-select-sm" name="especie_id">
+            <option value="">— a identificar —</option>
+            {% for e in especies.values() %}<option value="{{ e.id }}" {% if a.especie_id == e.id %}selected{% endif %}>{{ e.nome }} ({{ e.cientifico }})</option>{% endfor %}
+          </select></div>
+        <div class="col-4"><label class="form-label small">Status</label>
+          <select class="form-select form-select-sm" name="status">
+            {% for k, v in ROTULO_STATUS.items() %}<option value="{{ k }}" {% if a.status == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+          </select></div>
+        <div class="col-6"><label class="form-label small">Latitude</label>
+          <input class="form-control form-control-sm" name="lat" value="{{ a.lat if a.lat is not none else '' }}"></div>
+        <div class="col-6"><label class="form-label small">Longitude</label>
+          <input class="form-control form-control-sm" name="lon" value="{{ a.lon if a.lon is not none else '' }}"></div>
+        <div class="col-4"><label class="form-label small">Código / plaqueta</label>
+          <input class="form-control form-control-sm" name="codigo" value="{{ a.codigo or '' }}"></div>
+        <div class="col-8"><label class="form-label small">Etiquetas (separadas por vírgula)</label>
+          <input class="form-control form-control-sm" name="etiquetas" value="{{ a.etiquetas or '' }}" placeholder="florida, ninho, doente"></div>
+        <div class="col-12"><label class="form-label small">Observações</label>
+          <textarea class="form-control form-control-sm" name="observacoes" rows="3">{{ a.observacoes or '' }}</textarea></div>
+      </div>
+      <button class="btn btn-success btn-sm mt-2">Salvar</button>
+      <div class="small text-muted mt-2">Criada {{ a.criada_em|data }} · importada {{ a.importada_em|data }}</div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+{% if a.lat is not none %}
+<script>desenharMapa('mapa-arvore', {{ [{'id': a.id, 'lat': a.lat, 'lon': a.lon, 'status': a.status, 'nome': (esp.nome if esp else 'A identificar'), 'n_fotos': fotos|length, 'capa': None, 'url': '#'}]|tojson }}, {zoomUm: 19});</script>
+{% endif %}
+{% endblock %}

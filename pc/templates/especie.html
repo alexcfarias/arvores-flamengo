@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block titulo %}{{ esp.nome }} — Árvores do Flamengo{% endblock %}
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3">
+  <a href="{{ url_for('especies') }}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-arrow-left"></i></a>
+  <h4 class="m-0">{{ esp.nome }} <small class="text-muted fst-italic">{{ esp.cientifico }}</small></h4>
+  {% if esp.ameacada %}<span class="badge bg-danger">{{ esp.situacao }}</span>{% endif %}
+</div>
+<div class="row g-3">
+  <div class="col-lg-5">
+    <p class="mb-1"><b>Origem:</b> {{ esp.origem or '—' }}</p>
+    {% if esp.situacao %}<p class="mb-1"><b>Situação no parque:</b> {{ esp.situacao }}</p>{% endif %}
+    {% if esp.sinonimos %}<p class="mb-1 small"><b>Sinônimos:</b> <i>{{ esp.sinonimos|join(', ') }}</i></p>{% endif %}
+    <b>Como reconhecer</b>
+    <ul>{% for s in esp.sinais %}<li>{{ s }}</li>{% endfor %}</ul>
+    <p class="small"><a target="_blank" href="https://www.inaturalist.org/taxa/search?q={{ esp.cientifico|urlencode }}">iNaturalist</a> ·
+      <a target="_blank" href="https://commons.wikimedia.org/w/index.php?search={{ esp.cientifico|urlencode }}">Commons</a></p>
+    {% if refs %}
+    <div class="row g-2">{% for r in refs %}<div class="col-4"><a target="_blank" href="{{ url_for('referencia', nome=r) }}">
+      <img class="foto-mini" src="{{ url_for('referencia', nome=r) }}" alt="Referência"></a></div>{% endfor %}</div>
+    {% endif %}
+  </div>
+  <div class="col-lg-7">
+    <h6>{{ arvores|length }} árvore(s) registrada(s)</h6>
+    {% if pontos %}<div id="mapa-especie" class="mb-2"></div>{% endif %}
+    <div class="list-group">
+      {% for a in arvores %}
+      <a class="list-group-item list-group-item-action d-flex gap-2 align-items-center" href="{{ url_for('arvore', arvore_id=a.id) }}">
+        {% if a.foto_capa %}<img class="capa" src="{{ url_for('miniatura', foto_id=a.foto_capa) }}" alt="">{% endif %}
+        <div class="flex-fill small">{{ a.n_fotos }} foto(s) · {{ a.ultima_foto|data }}{% if a.codigo %} · {{ a.codigo }}{% endif %}</div>
+        <span class="badge badge-{{ a.status }}">{{ ROTULO_STATUS[a.status] }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}{% if pontos %}<script>desenharMapa('mapa-especie', {{ pontos|tojson }});</script>{% endif %}{% endblock %}

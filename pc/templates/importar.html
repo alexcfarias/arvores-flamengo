@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>Importar pacotes do celular</h4>
+<p class="text-muted">O app do celular gera um manifesto <code>arvores-AAAAMMDD-HHMMSS.txt</code> e as fotos <code>.jpg</code>
+  (ou um <code>.zip</code> com tudo). Importar duas vezes o mesmo pacote não duplica nada.</p>
+<div class="row g-3">
+  <div class="col-lg-6">
+    <form method="post" class="card card-body">
+      <input type="hidden" name="modo" value="pasta">
+      <label class="form-label fw-semibold">Da pasta do Google Drive (ou qualquer pasta)</label>
+      <input class="form-control" name="pasta" value="{{ pasta }}" placeholder="G:\Meu Drive\Arvores">
+      <div class="form-text">A pasta fica guardada para a próxima vez.</div>
+      <button class="btn btn-success mt-2"><i class="bi bi-folder2-open"></i> Importar da pasta</button>
+    </form>
+  </div>
+  <div class="col-lg-6">
+    <form method="post" enctype="multipart/form-data" class="card card-body">
+      <input type="hidden" name="modo" value="arquivos">
+      <label class="form-label fw-semibold">Enviar arquivos</label>
+      <input class="form-control" type="file" name="arquivos" multiple accept=".zip,.txt,.json,.jpg,.jpeg">
+      <div class="form-text">Selecione o .zip, ou o manifesto .txt junto com as fotos.</div>
+      <button class="btn btn-success mt-2"><i class="bi bi-upload"></i> Importar arquivos</button>
+    </form>
+  </div>
+</div>
+
+{% if resumos %}
+<h5 class="mt-4">Resultado</h5>
+<table class="table table-sm">
+  <thead><tr><th>Pacote</th><th>Árvores novas</th><th>Atualizadas</th><th>Fotos novas</th><th>Repetidas</th><th>Situação</th></tr></thead>
+  <tbody>
+  {% for r in resumos %}
+    <tr>
+      <td>{{ r.pacote }}</td>
+      <td>{{ r.arvores_novas or 0 }}</td><td>{{ r.arvores_atualizadas or 0 }}</td>
+      <td>{{ r.fotos_novas or 0 }}</td><td>{{ r.fotos_repetidas or 0 }}</td>
+      <td class="small">
+        {% if r.erros %}<span class="text-danger">{{ r.erros|join('; ') }}</span>
+        {% elif r.pulado %}<span class="text-muted">já importado antes</span>
+        {% elif r.fotos_faltando %}<span class="text-warning">faltam {{ r.fotos_faltando|length }} foto(s) — o Drive ainda pode estar sincronizando; importe de novo depois</span>
+        {% else %}<span class="text-success">ok</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+
+{% if historico %}
+<h6 class="mt-4">Últimas importações</h6>
+<ul class="small">{% for h in historico %}<li>{{ h.em|data }} — {{ h.nome }}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

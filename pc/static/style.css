@@ -1,0 +1,10 @@
+#mapa { height: 70vh; border-radius: .5rem; }
+#mapa-arvore, #mapa-especie { height: 300px; border-radius: .5rem; }
+.foto-mini { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: .4rem; }
+.capa { width: 56px; height: 56px; object-fit: cover; border-radius: .3rem; }
+.badge-a_identificar { background: #adb5bd; }
+.badge-sugerida { background: #fd7e14; }
+.badge-confirmada { background: #198754; }
+.nivel-especie { border-left: 4px solid #198754; }
+.nivel-genero { border-left: 4px solid #fd7e14; }
+.nivel-fora { border-left: 4px solid #adb5bd; opacity: .8; }

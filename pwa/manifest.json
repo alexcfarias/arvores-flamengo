@@ -1,0 +1,14 @@
+{
+  "name": "Árvores do Parque do Flamengo",
+  "short_name": "Árvores",
+  "description": "Fotografa, localiza e identifica as árvores do Parque do Flamengo",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f7f5",
+  "theme_color": "#1e5631",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

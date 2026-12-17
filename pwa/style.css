@@ -1,0 +1,56 @@
+:root {
+  --verde: #1e5631; --verde-claro: #e8f3ea; --laranja: #e07b00; --cinza: #6c757d;
+  --fundo: #f6f7f5; --borda: #d9ddd6; --texto: #1d211c; --perigo: #b42318;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.4 system-ui, sans-serif; background: var(--fundo); color: var(--texto);
+  padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+header { position: sticky; top: 0; z-index: 5; background: var(--verde); color: #fff; padding: 10px 14px; }
+header h1 { margin: 0; font-size: 1.1rem; }
+.gps { font-size: .85rem; opacity: .9; }
+.gps.ruim { color: #ffd27a; }
+main { padding: 12px 14px; max-width: 640px; margin: 0 auto; }
+h2 { font-size: 1rem; margin: 18px 0 8px; }
+.vista { display: none; }
+.vista.ativa { display: block; }
+.btn { display: inline-block; border: 1px solid var(--borda); background: #fff; color: var(--texto);
+  border-radius: 10px; padding: 10px 14px; font-size: 1rem; text-align: center; cursor: pointer; margin: 4px 0; }
+.btn.grande { display: block; width: 100%; padding: 14px; font-size: 1.05rem; font-weight: 600; }
+.btn.pequeno { padding: 6px 10px; font-size: .9rem; }
+.btn.primario { background: var(--verde); color: #fff; border-color: var(--verde); }
+.btn.perigo { color: var(--perigo); border-color: var(--perigo); margin-top: 18px; }
+.btn:disabled { opacity: .5; }
+.cartao { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 12px; margin: 8px 0; }
+.linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.titulo { font-weight: 700; font-size: 1.05rem; }
+.sub { color: var(--cinza); font-size: .88rem; }
+.lista .item { display: flex; gap: 10px; align-items: center; background: #fff; border: 1px solid var(--borda);
+  border-radius: 10px; padding: 8px; margin-bottom: 6px; cursor: pointer; }
+.lista .item img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; background: var(--verde-claro); }
+.lista .item .meio { flex: 1; min-width: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.chip { border: 1px solid var(--borda); background: #fff; border-radius: 999px; padding: 6px 12px; font-size: .9rem; }
+.chip.ativo { background: var(--verde); color: #fff; border-color: var(--verde); }
+.grade { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.grade figure { margin: 0; position: relative; }
+.grade img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; display: block; }
+.grade figcaption { font-size: .7rem; color: var(--cinza); text-align: center; }
+.status { font-size: .75rem; border-radius: 999px; padding: 2px 8px; color: #fff; white-space: nowrap; }
+.status.a_identificar { background: #adb5bd; } .status.sugerida { background: var(--laranja); } .status.confirmada { background: #198754; }
+.cand { background: #fff; border: 1px solid var(--borda); border-left-width: 5px; border-radius: 10px; padding: 10px; margin: 6px 0; }
+.cand.especie { border-left-color: #198754; } .cand.genero { border-left-color: var(--laranja); } .cand.fora { border-left-color: #adb5bd; opacity: .85; }
+.cand .nome { font-weight: 600; } .cand .cient { font-style: italic; }
+.cand ul { margin: 6px 0; padding-left: 0; list-style: none; }
+.cand li label { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; padding: 2px 0; }
+.ameacada { color: var(--perigo); font-size: .8rem; font-weight: 600; }
+.campo { display: block; margin: 10px 0; font-size: .9rem; color: var(--cinza); }
+.campo input, .campo select, .campo textarea { display: block; width: 100%; margin-top: 4px; font: inherit; color: var(--texto);
+  padding: 10px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; }
+.abas { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #fff; border-top: 1px solid var(--borda);
+  padding-bottom: env(safe-area-inset-bottom); z-index: 5; }
+.abas button { flex: 1; border: 0; background: none; padding: 14px 4px; font-size: .95rem; color: var(--cinza); }
+.abas button.ativa { color: var(--verde); font-weight: 700; box-shadow: inset 0 3px 0 var(--verde); }
+.badge { background: var(--laranja); color: #fff; border-radius: 999px; padding: 0 6px; font-size: .75rem; }
+.aviso { position: fixed; left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); background: #222; color: #fff;
+  padding: 12px; border-radius: 10px; z-index: 10; font-size: .92rem; }
+.carregando { color: var(--cinza); padding: 10px 0; }

@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block content %}
+<h4>Espécies do guia</h4>
+<table class="table table-sm table-hover align-middle">
+  <thead><tr><th>Nome</th><th>Nome científico</th><th>Tipo</th><th>Origem</th><th>Situação</th><th class="text-end">Árvores</th></tr></thead>
+  <tbody>
+  {% for e in especies.values() %}
+    <tr>
+      <td><a href="{{ url_for('especie', especie_id=e.id) }}">{{ e.nome }}</a>
+        {% if e.ameacada %}<i class="bi bi-exclamation-triangle-fill text-danger" title="Ameaçada"></i>{% endif %}</td>
+      <td class="fst-italic">{{ e.cientifico }}{% if e.genero %} (gênero){% endif %}</td>
+      <td>{{ 'Palmeira' if e.tipo == 'palmeira' else 'Árvore' }}</td>
+      <td class="small">{{ e.origem }}</td>
+      <td class="small">{{ e.situacao }}</td>
+      <td class="text-end">{{ contagem.get(e.id, 0) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
